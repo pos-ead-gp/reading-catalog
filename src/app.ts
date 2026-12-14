@@ -36,5 +36,9 @@ app.get("/readings/count", (_request: Request, response: Response) => {
   response.json({
     total: readings.length,
     pending: pendingCount,
+    completed: readings.length - pendingCount,
+    completionPercentage: readings.length === 0
+      ? 0
+      : ((readings.length - pendingCount) / readings.length) * 100,
   });
 });
