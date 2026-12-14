@@ -11,3 +11,9 @@ export const readings: Reading[] = [
 export const pendingCount = readings.filter(
   (reading) => !reading.completed
 ).length;
+
+export function filterReadings(status: "pending" | "completed"): Reading[] {
+  return readings.filter(
+    (reading) => reading.completed === (status === "completed")
+  );
+}

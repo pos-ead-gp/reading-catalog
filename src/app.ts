@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from "express";
-import { readings, pendingCount } from "./catalog.ts";
+import { readings, pendingCount, filterReadings } from "./catalog.ts";
 
 export const app = express();
 
@@ -11,7 +11,15 @@ app.get("/", (_request: Request, response: Response) => {
 });
 
 app.get("/readings", (request: Request, response: Response) => {
-  return response.json(readings);
+  const { status } = request.query;
+
+  if (status !== undefined && status !== "pending" && status !== "completed") {
+    return response.status(400).json({ error: "Invalid status" });
+  }
+
+  const items = status === undefined ? readings : filterReadings(status);
+
+  return response.json(items);
 });
 
 app.get("/readings/count", (_request: Request, response: Response) => {
