@@ -1,12 +1,6 @@
-export type Reading = {
-  title: string;
-  completed: boolean;
-};
+import { readings, type Reading } from "./data/readings.ts";
 
-export const readings: Reading[] = [
-  { title: "Pro Git", completed: false },
-  { title: "Eloquent JavaScript", completed: true },
-];
+export { readings };
 
 export const pendingCount = readings.filter(
   (reading) => !reading.completed
