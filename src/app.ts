@@ -19,7 +19,17 @@ app.get("/readings", (request: Request, response: Response) => {
 
   const items = status === undefined ? readings : filterReadings(status);
 
-  return response.json(items);
+  const { search } = request.query;
+
+  if (search !== undefined && typeof search !== "string") {
+    return response.status(400).json({ error: "Invalid search" });
+  }
+
+  const result = search === undefined ? items : items.filter((reading) =>
+    reading.title.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return response.json(result);
 });
 
 app.get("/readings/count", (_request: Request, response: Response) => {
