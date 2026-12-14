@@ -1,5 +1,5 @@
 import express, { type Request, type Response } from "express";
-import { readings, pendingCount, filterReadings } from "./catalog.ts";
+import { readings, pendingCount, filterReadings, findReadingById } from "./catalog.ts";
 
 export const app = express();
 
@@ -41,4 +41,26 @@ app.get("/readings/count", (_request: Request, response: Response) => {
       ? 0
       : ((readings.length - pendingCount) / readings.length) * 100,
   });
+});
+
+app.get("/readings/:id", (request: Request, response: Response) => {
+  const rawId = request.params.id;
+
+  if (typeof rawId !== "string" || !/^[1-9]\d*$/.test(rawId)) {
+    return response.status(400).json({ error: "Invalid reading ID" });
+  }
+
+  const id = Number(rawId);
+
+  if (!Number.isSafeInteger(id)) {
+    return response.status(400).json({ error: "Invalid reading ID" });
+  }
+
+  const reading = findReadingById(id);
+
+  if (!reading) {
+    return response.status(404).json({ error: "Reading not found" });
+  }
+
+  return response.json(reading);
 });

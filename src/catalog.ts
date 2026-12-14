@@ -11,3 +11,7 @@ export function filterReadings(status: "pending" | "completed"): Reading[] {
     (reading) => reading.completed === (status === "completed")
   );
 }
+
+export function findReadingById(id: number): Reading | undefined {
+  return readings.find((reading) => reading.id === id);
+}
