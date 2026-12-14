@@ -29,7 +29,30 @@ app.get("/readings", (request: Request, response: Response) => {
     reading.title.toLowerCase().includes(search.toLowerCase())
   );
 
-  return response.json(result);
+  const { page, perPage } = request.query;
+
+  if (page === undefined && perPage === undefined) {
+    return response.json(result);
+  }
+
+  if (typeof page !== "string" || typeof perPage !== "string" ||
+      !/^[1-9]\d*$/.test(page) || !/^[1-9]\d*$/.test(perPage)) {
+    return response.status(400).json({ error: "Invalid pagination" });
+  }
+
+  const pageNumber = Number(page);
+  const pageSize = Number(perPage);
+
+  if (!Number.isSafeInteger(pageNumber) || !Number.isSafeInteger(pageSize)) {
+    return response.status(400).json({ error: "Invalid pagination" });
+  }
+
+  if (pageNumber > Math.ceil(result.length / pageSize)) {
+    return response.json([]);
+  }
+
+  const start = (pageNumber - 1) * pageSize;
+  return response.json(result.slice(start, start + pageSize));
 });
 
 app.get("/readings/count", (_request: Request, response: Response) => {
