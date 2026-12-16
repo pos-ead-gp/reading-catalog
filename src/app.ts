@@ -1,5 +1,6 @@
 import express, { type Request, type Response } from "express";
-import { readings, pendingCount, filterReadings } from "./catalog.ts";
+import { readings, pendingCount } from "./catalog.ts";
+import { queryReadings } from "./services/readings.ts";
 
 export const app = express();
 
@@ -17,22 +18,16 @@ app.get("/readings", (request: Request, response: Response) => {
     return response.status(400).json({ error: "Invalid status" });
   }
 
-  const items = status === undefined ? readings : filterReadings(status);
-
   const { search } = request.query;
 
   if (search !== undefined && typeof search !== "string") {
     return response.status(400).json({ error: "Invalid search" });
   }
 
-  const result = search === undefined ? items : items.filter((reading) =>
-    reading.title.toLowerCase().includes(search.toLowerCase())
-  );
-
   const { page, perPage } = request.query;
 
   if (page === undefined && perPage === undefined) {
-    return response.json(result);
+    return response.json(queryReadings({ status, search }));
   }
 
   if (typeof page !== "string" || typeof perPage !== "string" ||
@@ -47,12 +42,11 @@ app.get("/readings", (request: Request, response: Response) => {
     return response.status(400).json({ error: "Invalid pagination" });
   }
 
-  if (pageNumber > Math.ceil(result.length / pageSize)) {
-    return response.json([]);
-  }
-
-  const start = (pageNumber - 1) * pageSize;
-  return response.json(result.slice(start, start + pageSize));
+  return response.json(queryReadings({
+    status,
+    search,
+    pagination: { page: pageNumber, perPage: pageSize },
+  }));
 });
 
 app.get("/readings/count", (_request: Request, response: Response) => {
